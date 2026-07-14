@@ -1,0 +1,18 @@
+[
+    {
+        "roll": 101,
+        "name": "Abhishek",
+        "age": 24,
+        "cls": "16",
+        "gender": "M",
+        "marks": 90
+    },
+    {
+        "roll": 102,
+        "name": "prakash",
+        "age": 22,
+        "cls": "13",
+        "gender": "M",
+        "marks": 88
+    }
+]

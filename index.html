@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roll Call — Student Management Register</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --board: #1f3a2e;
+    --board-dark: #16291f;
+    --board-edge: #0f1c15;
+    --chalk-white: #f4f1e8;
+    --chalk-white-dim: #cdd1c4;
+    --chalk-yellow: #e8c468;
+    --chalk-blue: #8fb8c9;
+    --chalk-red: #d9736a;
+    --chalk-line: rgba(244, 241, 232, 0.16);
+    --radius: 6px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--board-edge);
+    color: var(--chalk-white);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 32px 16px 64px;
+  }
+
+  .board {
+    width: 100%;
+    max-width: 980px;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(255,255,255,0.03), transparent 40%),
+      radial-gradient(ellipse at 80% 90%, rgba(255,255,255,0.025), transparent 45%),
+      var(--board);
+    border: 10px solid #3a2b1c;
+    border-radius: 10px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 0 60px rgba(0,0,0,0.35);
+    padding: 36px 36px 44px;
+  }
+
+  /* ---------- Header ---------- */
+  .board-header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 2px dashed var(--chalk-line);
+  }
+
+  .chalk-title {
+    font-family: 'Kalam', cursive;
+    font-weight: 700;
+    font-size: 44px;
+    color: var(--chalk-white);
+    text-shadow: 0 0 8px rgba(244,241,232,0.25);
+    letter-spacing: 1px;
+    margin: 0;
+  }
+
+  .chalk-subtitle {
+    font-family: 'Kalam', cursive;
+    font-size: 17px;
+    color: var(--chalk-blue);
+    margin-top: 4px;
+  }
+
+  .chalk-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: var(--chalk-white-dim);
+    margin-top: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ---------- Stats row ---------- */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+
+  .stat-card {
+    background: rgba(244,241,232,0.04);
+    border: 1px solid var(--chalk-line);
+    border-radius: var(--radius);
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--chalk-white-dim);
+    margin-bottom: 6px;
+  }
+
+  .stat-value {
+    font-family: 'Kalam', cursive;
+    font-size: 22px;
+    color: var(--chalk-yellow);
+    line-height: 1.2;
+  }
+
+  .stat-value small {
+    display: block;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    color: var(--chalk-white-dim);
+    margin-top: 2px;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    padding: 10px 18px;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--chalk-yellow);
+    color: #2a2110;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px dashed var(--chalk-line);
+    color: var(--chalk-white);
+  }
+  .btn-ghost:hover { border-color: var(--chalk-white-dim); }
+
+  .btn-small {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .btn-edit {
+    background: transparent;
+    border: 1px solid var(--chalk-blue);
+    color: var(--chalk-blue);
+  }
+  .btn-delete {
+    background: transparent;
+    border: 1px solid var(--chalk-red);
+    color: var(--chalk-red);
+  }
+  .btn-save {
+    background: var(--chalk-yellow);
+    color: #2a2110;
+    border: none;
+  }
+  .btn-cancel {
+    background: transparent;
+    border: 1px solid var(--chalk-line);
+    color: var(--chalk-white-dim);
+  }
+
+  #searchInput {
+    flex: 1;
+    min-width: 200px;
+    background: rgba(244,241,232,0.05);
+    border: 1px dashed var(--chalk-line);
+    border-radius: var(--radius);
+    color: var(--chalk-white);
+    padding: 10px 14px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+  }
+  #searchInput::placeholder { color: var(--chalk-white-dim); }
+  #searchInput:focus { outline: none; border-color: var(--chalk-blue); }
+
+  /* ---------- Add form ---------- */
+  .add-form {
+    background: rgba(244,241,232,0.04);
+    border: 1px dashed var(--chalk-line);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 22px;
+    animation: chalkIn 0.25s ease;
+  }
+  .add-form.hidden { display: none; }
+
+  .form-title {
+    font-family: 'Kalam', cursive;
+    font-size: 20px;
+    color: var(--chalk-yellow);
+    margin: 0 0 14px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--chalk-white-dim);
+    margin-bottom: 6px;
+  }
+
+  .field input,
+  .field select {
+    width: 100%;
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--chalk-line);
+    border-radius: 4px;
+    color: var(--chalk-white);
+    padding: 9px 10px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 14px;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--chalk-blue);
+  }
+
+  .field-error {
+    color: var(--chalk-red);
+    font-size: 11px;
+    margin-top: 4px;
+    min-height: 14px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  /* ---------- Ledger table ---------- */
+  .ledger {
+    border: 1px solid var(--chalk-line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead th {
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--chalk-white-dim);
+    padding: 10px 12px;
+    border-bottom: 2px dashed var(--chalk-line);
+    background: rgba(0,0,0,0.15);
+  }
+
+  tbody td {
+    padding: 11px 12px;
+    border-bottom: 1px dashed var(--chalk-line);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(244,241,232,0.03); }
+
+  .col-roll, .col-marks {
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--chalk-yellow);
+  }
+
+  .row-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--chalk-white-dim);
+    font-family: 'Kalam', cursive;
+    font-size: 17px;
+  }
+  .empty-state.hidden { display: none; }
+
+  tr.chalk-appear {
+    animation: chalkIn 0.35s ease;
+  }
+  tr.chalk-erase {
+    animation: chalkOut 0.28s ease forwards;
+  }
+
+  @keyframes chalkIn {
+    from { opacity: 0; filter: blur(3px); transform: translateY(-4px); }
+    to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
+  }
+  @keyframes chalkOut {
+    from { opacity: 1; filter: blur(0); }
+    to   { opacity: 0; filter: blur(4px); }
+  }
+
+  .edit-input {
+    width: 100%;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--chalk-blue);
+    border-radius: 4px;
+    color: var(--chalk-white);
+    padding: 5px 7px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--chalk-white);
+    color: #1f3a2e;
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    z-index: 20;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast.error { background: var(--chalk-red); color: #2a1210; }
+
+  @media (max-width: 640px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .form-grid { grid-template-columns: 1fr 1fr; }
+    .board { padding: 22px 16px 30px; }
+    .chalk-title { font-size: 34px; }
+    table { font-size: 12px; }
+    thead th:nth-child(3), tbody td:nth-child(3) { display: none; } /* hide age on tiny screens */
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    tr.chalk-appear, tr.chalk-erase, .add-form { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="board">
+
+  <header class="board-header">
+    <h1 class="chalk-title">Roll Call</h1>
+    <div class="chalk-subtitle">Student Management Register</div>
+    <div class="chalk-date" id="todayLine"></div>
+  </header>
+
+  <section class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total</div>
+      <div class="stat-value" id="statTotal">0</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Highest</div>
+      <div class="stat-value" id="statHighest">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Lowest</div>
+      <div class="stat-value" id="statLowest">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Average</div>
+      <div class="stat-value" id="statAverage">—</div>
+    </div>
+  </section>
+
+  <section class="controls">
+    <button class="btn btn-primary" id="toggleAddBtn">+ Add Student</button>
+    <input type="text" id="searchInput" placeholder="Search by roll number or name…">
+  </section>
+
+  <section class="add-form hidden" id="addForm">
+    <h2 class="form-title">New Entry</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="f-roll">Roll Number</label>
+        <input type="number" id="f-roll" min="1" placeholder="e.g. 101">
+        <div class="field-error" id="err-roll"></div>
+      </div>
+      <div class="field">
+        <label for="f-name">Name</label>
+        <input type="text" id="f-name" placeholder="e.g. Aman Sharma">
+        <div class="field-error" id="err-name"></div>
+      </div>
+      <div class="field">
+        <label for="f-age">Age</label>
+        <input type="number" id="f-age" min="1" max="100" placeholder="e.g. 20">
+        <div class="field-error" id="err-age"></div>
+      </div>
+      <div class="field">
+        <label for="f-class">Class</label>
+        <input type="text" id="f-class" placeholder="e.g. 12A">
+        <div class="field-error" id="err-class"></div>
+      </div>
+      <div class="field">
+        <label for="f-gender">Gender</label>
+        <select id="f-gender">
+          <option value="">Select…</option>
+          <option value="M">Male</option>
+          <option value="F">Female</option>
+          <option value="O">Other</option>
+        </select>
+        <div class="field-error" id="err-gender"></div>
+      </div>
+      <div class="field">
+        <label for="f-marks">Marks (0–100)</label>
+        <input type="number" id="f-marks" min="0" max="100" step="0.1" placeholder="e.g. 88.5">
+        <div class="field-error" id="err-marks"></div>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-cancel" id="cancelAddBtn">Cancel</button>
+      <button class="btn btn-save" id="saveAddBtn">Save Student</button>
+    </div>
+  </section>
+
+  <section class="ledger">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-roll">Roll</th>
+          <th>Name</th>
+          <th>Age</th>
+          <th>Class</th>
+          <th>Gender</th>
+          <th class="col-marks">Marks</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState">No students yet — add your first record above.</div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ---------------------------------------------------------------
+  // Data now lives on the Flask server (students_data.json), not in
+  // this array. `students` here is just a local cache of the last
+  // GET /api/students response, refreshed after every change.
+  // ---------------------------------------------------------------
+  let students = [];
+  let editingRoll = null; // roll number currently being edited inline, or null
+
+  const tableBody = document.getElementById('tableBody');
+  const emptyState = document.getElementById('emptyState');
+  const searchInput = document.getElementById('searchInput');
+  const addForm = document.getElementById('addForm');
+  const toggleAddBtn = document.getElementById('toggleAddBtn');
+  const cancelAddBtn = document.getElementById('cancelAddBtn');
+  const saveAddBtn = document.getElementById('saveAddBtn');
+
+  document.getElementById('todayLine').textContent =
+    new Date().toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  // ---------------- Toast helper ----------------
+  function showToast(message, isError) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'toast show' + (isError ? ' error' : '');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => { toast.className = 'toast'; }, 2200);
+  }
+
+  // ---------------- Add form toggle ----------------
+  toggleAddBtn.addEventListener('click', () => {
+    addForm.classList.toggle('hidden');
+    if (!addForm.classList.contains('hidden')) {
+      document.getElementById('f-roll').focus();
+    }
+  });
+  cancelAddBtn.addEventListener('click', clearAddForm);
+
+  function clearAddForm() {
+    ['roll','name','age','class','gender','marks'].forEach(f => {
+      document.getElementById('f-' + f).value = '';
+      document.getElementById('err-' + f).textContent = '';
+    });
+    addForm.classList.add('hidden');
+  }
+
+  // ---------------- Validation ----------------
+  function isDuplicateRoll(roll, ignoreRoll) {
+    return students.some(s => s.roll === roll && s.roll !== ignoreRoll);
+  }
+
+  function validateStudentInput({ roll, name, age, cls, gender, marks }, ignoreRoll) {
+    const errors = {};
+    if (!Number.isInteger(roll) || roll <= 0) errors.roll = 'Enter a valid positive roll number.';
+    else if (isDuplicateRoll(roll, ignoreRoll)) errors.roll = 'This roll number already exists.';
+
+    if (!name || !name.trim()) errors.name = 'Name cannot be empty.';
+
+    if (!Number.isInteger(age) || age <= 0 || age > 100) errors.age = 'Enter a valid age (1–100).';
+
+    if (!cls || !cls.trim()) errors.class = 'Class cannot be empty.';
+
+    if (!['M', 'F', 'O'].includes(gender)) errors.gender = 'Select a gender.';
+
+    if (isNaN(marks) || marks < 0 || marks > 100) errors.marks = 'Marks must be between 0 and 100.';
+
+    return errors;
+  }
+
+  function displayErrors(errors) {
+    ['roll','name','age','class','gender','marks'].forEach(f => {
+      document.getElementById('err-' + f).textContent = errors[f] || '';
+    });
+  }
+
+  // ---------------- Server sync ----------------
+  // Pulls the current student list from the Flask backend and re-renders.
+  async function fetchStudents() {
+    try {
+      const res = await fetch('/api/students');
+      students = await res.json();
+      render();
+    } catch (err) {
+      showToast('Could not reach the server. Is app.py running?', true);
+    }
+  }
+
+  // ---------------- Add student ----------------
+  saveAddBtn.addEventListener('click', async () => {
+    const candidate = {
+      roll: parseInt(document.getElementById('f-roll').value, 10),
+      name: document.getElementById('f-name').value.trim(),
+      age: parseInt(document.getElementById('f-age').value, 10),
+      cls: document.getElementById('f-class').value.trim(),
+      gender: document.getElementById('f-gender').value,
+      marks: parseFloat(document.getElementById('f-marks').value),
+    };
+
+    // Quick client-side check first, for instant feedback
+    const errors = validateStudentInput(candidate, null);
+    displayErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    try {
+      const res = await fetch('/api/students', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(candidate),
+      });
+      const result = await res.json();
+
+      if (!res.ok) {
+        // Server is the final authority (e.g. catches duplicate rolls
+        // added by another visitor at the same time)
+        displayErrors(result.errors || {});
+        return;
+      }
+
+      clearAddForm();
+      await fetchStudents();
+      showToast(`Student '${candidate.name}' added successfully.`);
+    } catch (err) {
+      showToast('Could not reach the server. Is app.py running?', true);
+    }
+  });
+
+  // ---------------- Search ----------------
+  searchInput.addEventListener('input', () => render());
+
+  function getFilteredStudents() {
+    const query = searchInput.value.trim().toLowerCase();
+    if (!query) return students;
+    return students.filter(s =>
+      String(s.roll).includes(query) || s.name.toLowerCase().includes(query)
+    );
+  }
+
+  // ---------------- Delete student ----------------
+  async function deleteStudent(roll) {
+    const student = students.find(s => s.roll === roll);
+    if (!student) return;
+    const confirmed = confirm(`Delete '${student.name}' (Roll ${roll})? This cannot be undone.`);
+    if (!confirmed) return;
+
+    const finishDelete = async () => {
+      try {
+        const res = await fetch(`/api/students/${roll}`, { method: 'DELETE' });
+        if (!res.ok) {
+          const result = await res.json();
+          showToast(result.error || 'Could not delete student.', true);
+          return;
+        }
+        await fetchStudents();
+        showToast(`Student with Roll ${roll} deleted.`);
+      } catch (err) {
+        showToast('Could not reach the server. Is app.py running?', true);
+      }
+    };
+
+    const row = document.getElementById('row-' + roll);
+    if (row) {
+      row.classList.add('chalk-erase');
+      row.addEventListener('animationend', finishDelete, { once: true });
+    } else {
+      await finishDelete();
+    }
+  }
+
+  // ---------------- Inline edit ----------------
+  function startEdit(roll) {
+    editingRoll = roll;
+    render();
+  }
+
+  function cancelEdit() {
+    editingRoll = null;
+    render();
+  }
+
+  async function saveEdit(roll) {
+    const row = document.getElementById('row-' + roll);
+    const candidate = {
+      roll: roll, // roll number is fixed, never editable
+      name: row.querySelector('.edit-name').value.trim(),
+      age: parseInt(row.querySelector('.edit-age').value, 10),
+      cls: row.querySelector('.edit-class').value.trim(),
+      gender: row.querySelector('.edit-gender').value,
+      marks: parseFloat(row.querySelector('.edit-marks').value),
+    };
+
+    // Quick client-side check first, for instant feedback
+    const errors = validateStudentInput(candidate, roll);
+    delete errors.roll; // roll can't change here, so ignore roll-specific error
+    if (Object.keys(errors).length > 0) {
+      showToast(Object.values(errors)[0], true);
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/students/${roll}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(candidate),
+      });
+      const result = await res.json();
+
+      if (!res.ok) {
+        const firstError = result.errors ? Object.values(result.errors)[0] : result.error;
+        showToast(firstError || 'Could not update student.', true);
+        return;
+      }
+
+      editingRoll = null;
+      await fetchStudents();
+      showToast(`Student with Roll ${roll} updated successfully.`);
+    } catch (err) {
+      showToast('Could not reach the server. Is app.py running?', true);
+    }
+  }
+
+  // ---------------- Stats ----------------
+  function updateStats() {
+    document.getElementById('statTotal').textContent = students.length;
+
+    if (students.length === 0) {
+      document.getElementById('statHighest').innerHTML = '—';
+      document.getElementById('statLowest').innerHTML = '—';
+      document.getElementById('statAverage').innerHTML = '—';
+      return;
+    }
+
+    const highest = students.reduce((a, b) => (b.marks > a.marks ? b : a));
+    const lowest = students.reduce((a, b) => (b.marks < a.marks ? b : a));
+    const average = students.reduce((sum, s) => sum + s.marks, 0) / students.length;
+
+    document.getElementById('statHighest').innerHTML =
+      `${highest.marks} <small>${highest.name}</small>`;
+    document.getElementById('statLowest').innerHTML =
+      `${lowest.marks} <small>${lowest.name}</small>`;
+    document.getElementById('statAverage').innerHTML = average.toFixed(2);
+  }
+
+  // ---------------- Render ----------------
+  function render(justAddedRoll) {
+    const list = getFilteredStudents();
+    tableBody.innerHTML = '';
+
+    emptyState.classList.toggle('hidden', students.length > 0);
+
+    list.forEach(s => {
+      const tr = document.createElement('tr');
+      tr.id = 'row-' + s.roll;
+      if (s.roll === justAddedRoll) tr.classList.add('chalk-appear');
+
+      if (editingRoll === s.roll) {
+        tr.innerHTML = `
+          <td class="col-roll">${s.roll}</td>
+          <td><input class="edit-input edit-name" value="${escapeHtml(s.name)}"></td>
+          <td><input class="edit-input edit-age" type="number" value="${s.age}"></td>
+          <td><input class="edit-input edit-class" value="${escapeHtml(s.cls)}"></td>
+          <td>
+            <select class="edit-input edit-gender">
+              <option value="M" ${s.gender === 'M' ? 'selected' : ''}>M</option>
+              <option value="F" ${s.gender === 'F' ? 'selected' : ''}>F</option>
+              <option value="O" ${s.gender === 'O' ? 'selected' : ''}>O</option>
+            </select>
+          </td>
+          <td><input class="edit-input edit-marks" type="number" step="0.1" value="${s.marks}"></td>
+          <td class="row-actions">
+            <button class="btn btn-small btn-save" onclick="saveEdit(${s.roll})">Save</button>
+            <button class="btn btn-small btn-cancel" onclick="cancelEdit()">Cancel</button>
+          </td>
+        `;
+      } else {
+        tr.innerHTML = `
+          <td class="col-roll">${s.roll}</td>
+          <td>${escapeHtml(s.name)}</td>
+          <td>${s.age}</td>
+          <td>${escapeHtml(s.cls)}</td>
+          <td>${s.gender}</td>
+          <td class="col-marks">${s.marks}</td>
+          <td class="row-actions">
+            <button class="btn btn-small btn-edit" onclick="startEdit(${s.roll})">Edit</button>
+            <button class="btn btn-small btn-delete" onclick="deleteStudent(${s.roll})">Delete</button>
+          </td>
+        `;
+      }
+      tableBody.appendChild(tr);
+    });
+
+    updateStats();
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Initial load: pull whatever is already saved on the server
+  fetchStudents();
+</script>
+
+</body>
+</html>
